@@ -28,7 +28,6 @@ flowchart TD
     root --> os["OS Image Component"]
     root --> cmpn["Component (n)"]
     bc --> uefi["UEFI Module"]
-    bc --> tfa["TF-A Module"]
     bc --> modn["Module (n)"]
 
     classDef rt   fill:#1f2937,stroke:#111111,color:#ffffff
@@ -38,7 +37,7 @@ flowchart TD
 
     class root rt
     class bc,os,cmpn stk
-    class uefi,tfa,modn mod
+    class uefi,modn mod
     class inf,cmn supt
 ```
 

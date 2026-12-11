@@ -41,8 +41,8 @@ set -e
 # Expectation is that ODP_PATH_GCC5_PREFIX is already set to where the gcc executable will be.  Use that variable data
 # to determine where the toolchain should be installed.
 # Example:
-#    ODP_PATH_GCC5_PREFIX = $(ODP_PATH_COMMON)/tools/gnu-toolchain/bin/aarch64-none-elf-
-#    GNU_TOOLCHAIN_PATH   = $(ODP_PATH_COMMON)/tools/gnu-toolchain
+#    ODP_PATH_GCC5_PREFIX = $(ODP_PATH_DOWNLOADS)/gnu-toolchain/bin/aarch64-none-elf-
+#    GNU_TOOLCHAIN_PATH   = $(ODP_PATH_DOWNLOADS)/gnu-toolchain
 GNU_TOOLCHAIN_PATH="$(dirname "$(dirname "${ODP_PATH_GCC5_PREFIX}")")"
 
 # On any error during the download phase, display how to manually download

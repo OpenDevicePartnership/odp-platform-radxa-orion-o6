@@ -11,7 +11,7 @@ FROM ubuntu:24.04
 # The 'enter-container.sh' script searches this file for 'ARG ODP_IMAGE_VERSION=' and compares the value against
 # any existing container 'odp.image-version' label. Increment this value any time changes are made that require
 # existing images to be rebuilt.
-ARG ODP_IMAGE_VERSION=4
+ARG ODP_IMAGE_VERSION=5
 LABEL odp.image-version="${ODP_IMAGE_VERSION}"
 
 # Set non-interactive to avoid prompts during build
@@ -49,6 +49,7 @@ RUN apt-get update && apt-get install -y \
     nasm \
     bison \
     flex \
+    m4 \
     libssl-dev \
     wget \
     curl \
