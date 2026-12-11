@@ -14,7 +14,7 @@ CIX Sky1 SoC.
 | `edk2/` | TianoCore EDK II core (submodule) |
 | `platform/` | Platform-specific DSC, FDF, drivers, and Rust modules |
 
-Additional platform packages are referenced from the shared common tree
+Additional platform packages are referenced from the bootchain directory
 (`common/cix-edk2-platforms` and `common/cix-edk2-non-osi`).
 
 ## Build
@@ -23,7 +23,7 @@ This module is built as part of the bootchain `make all` target. It can
 also be built directly from the `bootchain/` directory:
 
 ```bash
-make -C modules/uefi
+make uefi
 ```
 
 ### Key Build Parameters
@@ -38,6 +38,7 @@ make -C modules/uefi
 | Platform DSC | `platform/O6.dsc` |
 | Variable Store | SPI flash |
 | Secure MM | StandaloneMM (via OP-TEE) |
+| TPM | Disabled, matching the CIX reference defaults |
 
 ### Rust Components
 

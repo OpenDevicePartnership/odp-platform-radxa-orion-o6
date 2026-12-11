@@ -6,22 +6,17 @@
 # CIX provided version of the Tianocore EDK II repository
 [submodule "Tianocore_EDKII"]
 	path = bootchain/modules/uefi/edk2
-	url = https://github.com/cixtech/edk2.git
+	url = https://github.com/cixtech/cix_opensource__release__edk2.git
 
-# CIX provided version of the OP-TEE repository
+# CIX provided version of the EDK II platform packages
 [submodule "cix-edk2-platforms"]
 	path = common/cix-edk2-platforms
-	url = https://github.com/cixtech/edk2-platforms.git
+	url = https://github.com/cixtech/cix_opensource__release__edk2-platforms.git
 
 # CIX provided version of the Tianocore EDK II NonOSI repository
 [submodule "cix-edk2-non-osi"]
 	path = common/cix-edk2-non-osi
-	url = https://github.com/cixtech/edk2-non-osi.git
-
-# CIX provided version of their packaging tool
-[submodule "cix_package-tool"]
-	path = bootchain/cix_package-tool
-	url = https://github.com/cixtech/cix_package-tool.git
+	url = https://github.com/cixtech/cix_opensource__release__edk2-non-osi.git
 
 # ODP Secure Services
 [submodule "odp-secure-services"]

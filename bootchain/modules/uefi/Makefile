@@ -15,6 +15,13 @@ SHELL                      := /bin/bash
 export WORKSPACE           := $(CURDIR)
 export PACKAGES_PATH       := $(CURDIR)/edk2:$(CURDIR)/platform:$(ODP_PATH_COMMON)/cix-edk2-platforms:$(ODP_PATH_COMMON)/cix-edk2-non-osi:$(RUST_OUT_DIR)
 export GCC5_AARCH64_PREFIX := $(ODP_PATH_GCC5_PREFIX)
+export PYTHON_COMMAND      := python3
+
+# The legacy BaseTools parsers require pre-C23 function declaration semantics.
+BASETOOLS_FLAGS := BUILD_CC="$(CC) -std=gnu11"
+ifeq ($(shell uname -m),aarch64)
+BASETOOLS_FLAGS += BUILD_LFLAGS=-no-pie EXTRA_LDFLAGS=-no-pie
+endif
 
 # Select matching EDK II and Cargo build profiles.
 ifeq ($(ODP_BUILD_TARGET),release)
@@ -26,21 +33,15 @@ PATINA_CARGO_FLAGS         :=
 endif
 
 # Build Targets
-.PHONY: all PatinaDxeCore_ru distclean test
+.PHONY: all patch-platform PatinaDxeCore_ru distclean test
 
-all: PatinaDxeCore_ru
+all: patch-platform PatinaDxeCore_ru
 
-	$(MAKE) -C edk2/BaseTools
+	$(MAKE) -C edk2/BaseTools $(BASETOOLS_FLAGS)
 
-	# TODO: Set MSFTThermal.asl feature flags enabled.
-	#       This needs to be merged into the platform build process instead of a patch.
-	@sed -i \
-		-e 's/^\(#define MPTF_THERMAL_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_BATTERY_AND_PSU_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_POWERLIMIT_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_POWER_TRACKER\) .*/\1 1/' \
-		$(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl
+	mkdir -p $(UEFI_OUT_DIR)
+	m4 -I $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
+		$(ODP_PATH_O6)/Drivers/AcpiPlatfomTables/RadxaO6Iomux.asl > $(UEFI_OUT_DIR)/Iomux.asl
 
 	. edk2/edksetup.sh --reconfig && \
 	build \
@@ -62,6 +63,27 @@ all: PatinaDxeCore_ru
 	mkdir -p $(ODP_PATH_BINS_OUTPUT)
 	cp $(UEFI_OUT_DIR)/$(UEFI_BUILD_TARGET)_GCC5/FV/SKY1_BL33_UEFI.fd $(ODP_PATH_BINS_OUTPUT)/
 
+patch-platform:
+	@set -euo pipefail; \
+	repo_root="$(abspath $(ODP_PATH_BOOTCHAIN)/..)"; \
+	submodule_dir="$(ODP_PATH_COMMON)/cix-edk2-platforms"; \
+	patch_file="$(CURDIR)/platform/cix-edk2-platforms.patch"; \
+	expected_commit=e5cb70f632756654672c66e0c2628d501feffa2c; \
+	actual_commit="$$(git -c safe.directory="$$submodule_dir" -C "$$submodule_dir" rev-parse HEAD)"; \
+	if [[ "$$actual_commit" != "$$expected_commit" ]]; then \
+		echo "error: $$submodule_dir is at commit $$actual_commit, expected commit $$expected_commit." >&2; \
+		exit 1; \
+	fi; \
+	if git -c safe.directory="$$repo_root" -C "$$repo_root" apply --check "$$patch_file" 2>/dev/null; then \
+		echo "Applying $$patch_file ..."; \
+		git -c safe.directory="$$repo_root" -C "$$repo_root" apply "$$patch_file"; \
+	elif git -c safe.directory="$$repo_root" -C "$$repo_root" apply --reverse --check "$$patch_file" 2>/dev/null; then \
+		echo "$$patch_file already applied."; \
+	else \
+		echo "error: $$patch_file does not apply cleanly, check for conflicts." >&2; \
+		exit 1; \
+	fi
+
 # Build targets for each rust module, will verify formatting and check for warnings as errors
 PatinaDxeCore_ru:
 	cd platform/Drivers/PatinaDxeCore_ru && cargo fmt -- --check
@@ -71,11 +93,10 @@ PatinaDxeCore_ru:
 # Specific clean to remove remnants from tools that don't have a way to put remnants in the Build directory
 distclean:
 	$(MAKE) -C edk2/BaseTools clean
-	git -C $(ODP_PATH_COMMON)/cix-edk2-platforms checkout -- Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl 2>/dev/null || true
 
 # Run unit tests on the host
 test:
 	cd platform/Drivers/PatinaDxeCore_ru && cargo test \
-		--target x86_64-unknown-linux-gnu \
+		--target $$(rustc -vV | sed -n 's/^host: //p') \
 		-Z build-std=std,core,alloc,compiler_builtins,test \
 		-Z build-std-features=compiler-builtins-mem

@@ -1,24 +1,20 @@
-# secure-services
-This repo contains secure partition code to compile and generate binaries to run in S-EL2 under Hafnium
+# Secure Services
 
-## Quick Start Guide
-To build the EC secure partition for QEMU from this folder run 
+This directory retains the ODP EC secure-partition sources and their build hook.
+They are not part of the default bootchain build: CIX's supplied
+`bootloader2.img` does not incorporate these locally built services.
 
-`make all`
+From the [bootchain directory](../../), build explicitly with:
 
-By default release version is built and output binary can be found at
-
-`Build/qemu-ec-sp.bin`
-
-Running `make all` from the root folder will also rebuild the secure-partition code and link into the BIOS image. 
-
-The DTS and linker addresses must match those defined by TF-A and hafnium images. You can find the addresses listed under the following files.
-
-```
-linker/qemu-ec-sp.dts
-linker/qemu.ld
+```bash
+make secure-services
 ```
 
-The GUID's size and offset must match those in the sp_layout.json generated from PlatformBuild.py. The addresses for the secure partitions in the hafnium manifest can be found in the tfa_patches folder under:
+The default Cargo profile is `release`. The module stages
+`build/<target>/orion-o6-ec-sp.bin` and `build/<target>/orion-o6-ec-sp.dts`.
+These outputs are not consumed by the current signing or stitching targets.
 
-`bios/Platforms/QemuSbsaPkg/tfa_patches`
+Future integration requires a compatible secure-partition manager, matching
+TF-A/TEE sources and packaging, and agreement between the partition DTS,
+linker addresses, and secure-world memory layout. Building this module alone
+does not integrate it into the flashed firmware.
