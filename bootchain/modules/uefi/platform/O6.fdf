@@ -15,15 +15,15 @@
 #
 [FD.SKY1_BL33_UEFI]
   BaseAddress   = 0x84400000|gArmTokenSpaceGuid.PcdFdBaseAddress
-  Size          = 0x00200000|gArmTokenSpaceGuid.PcdFdSize
+  Size          = 0x001F6000|gArmTokenSpaceGuid.PcdFdSize
   ErasePolarity = 1
   BlockSize     = 0x00001000
-  NumBlocks     = 0x200
+  NumBlocks     = 0x1F6
 
   #
   # ODP: FVMAIN_COMPACT is the only thing in the FD
   #
-  0x00000000|0x00200000
+  0x00000000|0x001F6000
   gArmTokenSpaceGuid.PcdFvBaseAddress|gArmTokenSpaceGuid.PcdFvSize
   FV = FVMAIN_COMPACT
 
@@ -89,7 +89,8 @@
 
   #
   # ODP: The following drivers were originally in the apriori.  Patina does not support an APRIORI, so as a workaround
-  #      until the driver's depex can be confirmed correct, the rule override COMPILE_TRUE_DEPEX forces the dependency
+  #      until the driver's depex can be confirmed correct, the rule override COMPILE_TRUE_DEPEX forces the dependency
+
   #      expression to TRUE and by putting the drivers at the top of the FV, they are loaded first and in order.
   #
   INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
@@ -156,9 +157,6 @@
   INF Platform/CIX/Sky1/Drivers/PowerButtonDxe/PowerButtonDxe.inf
   INF Platform/CIX/Sky1/Drivers/SecureBootDxe/SecureBootDxe.inf
   INF Platform/CIX/Sky1/Drivers/SystemFirmwareUpdate/SystemFirmwareReportDxe.inf
-  INF Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.inf
-  INF Platform/CIX/Sky1/Drivers/Tcg2Config/Tcg2ConfigDxe.inf
-  INF Platform/CIX/Sky1/Drivers/TPMVariableDxe/TPMVariableDxe.inf
   INF Platform/CIX/Sky1/Drivers/UsbDeviceControlDxe/UsbDeviceControlDxe.inf
   INF platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.inf
   INF Platform/Radxa/Platforms/CIX/Sky1/Drivers/FirmwareConfigUpdateDxe/FirmwareConfigUpdateDxe.inf
@@ -239,7 +237,6 @@
   INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
   INF MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
 
-  INF SecurityPkg/Tcg/Tcg2Dxe/Tcg2Dxe.inf
   INF SecurityPkg/VariableAuthenticated/SecureBootConfigDxe/SecureBootConfigDxe.inf
   INF SecurityPkg/VariableAuthenticated/SecureBootDefaultKeysDxe/SecureBootDefaultKeysDxe.inf
 
@@ -248,10 +245,6 @@
   #
   # ODP: Pre-compiled binaries
   #
-  FILE DRIVER = 27E5BA77-5839-400b-A7DA-5F5D78F0C539 {
-    SECTION PE32 = Platform/CIX/Sky1/Drivers/AmdGop/Arm64Gop_1_68.efi
-    SECTION UI = "AmdGop"
-  }
   FILE FREEFORM = 85254ea7-4759-4fc4-82d4-5eed5fb0a4a0 {
     SECTION RAW = Platform/CIX/Sky1/Drivers/SecureBootDxe/PK.cer
     SECTION UI = "PK Default"

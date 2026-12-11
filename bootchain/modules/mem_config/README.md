@@ -8,7 +8,7 @@ parameters consumed during early boot initialization.
 
 ## Source
 
-The configuration source files are located in the shared common tree at:
+The configuration source files are located at:
 
 ```text
 common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
@@ -20,7 +20,7 @@ This module is built as part of the bootchain `make all` target. It can also be
 built directly from the `bootchain/` directory:
 
 ```bash
-make -C modules/mem_config
+make mem_config
 ```
 
 ## Output

@@ -46,7 +46,7 @@ Note that Dockerfiles chain commands in each instruction section with `&&` to mi
 
 ## Make Targets
 
-Running `make` (or `make all`) in this directory creates an output `build/` directory to hold all build artifacts.  It will download and verify the necessary build tools, collect all pre-compiled binaries, build the platform-specific binaries, then stitch them into the final firmware binary.  The table below describes each target available in this Makefile.  Individual modules can be rebuilt by running `make` from their own directory under `modules/`, or with `make -C modules/<name>` from this directory; a subsequent `make all` will re-stitch the bootchain image using the freshly built module binaries.
+Running `make` (or `make all`) in this directory creates an output `build/` directory to hold all build artifacts. It downloads and verifies the necessary build tools, collects precompiled binaries, builds the platform-specific binaries, then stitches the final firmware image. The table below describes the main targets. Rebuild individual modules through this Makefile, for example `make uefi` or `make mem_config`, so the required build environment is exported to the module; a subsequent `make all` re-stitches the bootchain.
 
 | Command | Description |
 | --- | --- |
@@ -55,22 +55,21 @@ Running `make` (or `make all`) in this directory creates an output `build/` dire
 | `make distclean` | Performs a `clean` and additionally removes downloaded build tools. |
 | `make test` | Runs unit tests for modules that support them. |
 
-The infrastructure also supports two compilation targets, debug (default) and release.
+The infrastructure supports two compilation targets for source-built UEFI and Patina, debug (default) and release. Vendor early-boot firmware is identical in both profiles.
 
 | Command | Description |
 | --- | --- |
 | `make` *(or `make target=debug`)* | Builds a debug flavor of the repository code. |
 | `make target=release` | Builds a release flavor of the repository code. |
 
-The release target selects an EDK II RELEASE build and disables UART debug logging in TF-A and the Patina DXE Core:
+The release target selects an EDK II RELEASE build and disables Patina DXE Core logging. It does not change logging in the supplied TF-A/TEE binaries:
 
 | Component | Debug | Release |
 | --- | --- | --- |
-| TF-A (BL31) | Log messages at `LOG_LEVEL=40` (INFO) and crash register dumps | `LOG_LEVEL=0` and `CRASH_REPORTING=0`. A backtrace is still printed if BL31 panics, because the CIX platform code requires `ENABLE_BACKTRACE` |
 | UEFI (EDK II) | DEBUG build with `DEBUG()` messages and the serial console over the UART | RELEASE build with `MDEPKG_NDEBUG` and `NDEBUG`, compiling out `DEBUG()` and `ASSERT()`. Standard RELEASE debug properties apply; the platform UART library and serial console remain available |
 | UEFI (Patina DXE Core) | Cargo dev profile with UART logging enabled | Cargo release profile with logging compiled out via `log/release_max_level_off`; debug symbols retained |
 
-Every module is built in the target's own `build/<target>/` folder, so switching targets never reuses stale objects and one target never overwrites the other.
+Every module stages its output in the target's own `build/<target>/` folder, so switching targets never reuses stale objects and one target never overwrites the other.
 
 ## Build Outputs
 
@@ -80,7 +79,7 @@ A successful build places all artifacts in the `build/` directory created next t
 | --- | --- |
 | `build/odp_orion_o6_<target>_bootchain.bin` | Full SPI-NOR flash image containing all bootchain firmware components. |
 | `build/<target>/bootchain/` | Module binaries, signing certificates, and FIP images used to stitch the final image.  Useful for debugging individual modules. |
-| `build/<target>/{tf-a,uefi,tee,mem_config,pm_config}/` | Per-module build intermediates. |
+| `build/<target>/{uefi,mem_config}/` | Intermediates for source-built modules. |
 
 Inside the release zip published by the `publish_boot_stack.yml` workflow, the final image is renamed during staging and appears as `odp_orion_o6_bootchain-debug-vYYYY.MM.DD.bin` and `odp_orion_o6_bootchain-release-vYYYY.MM.DD.bin` (one for each build target), where `vYYYY.MM.DD` is the release tag.  The release zip also includes the corresponding `bootchain-modules-debug/` and `bootchain-modules-release/` per-module subdirectories alongside each `.bin`.
 
