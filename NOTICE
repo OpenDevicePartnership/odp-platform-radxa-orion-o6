@@ -36,30 +36,30 @@ revisions.
 
 --------------------------------------------------------------------------------
 1. TianoCore EDK II
-   Path:    bootchain/modules/uefi/edk2
+   Path:    common/edk2
    Upstream: https://github.com/tianocore/edk2
             (vendor fork: cixtech/cix_opensource__release__edk2)
    License: BSD-2-Clause-Patent (predominant), with additional permissive
             licenses applying to specific subdirectories (see
-            bootchain/modules/uefi/edk2/License.txt, License-History.txt, and per-package
+            common/edk2/License.txt, License-History.txt, and per-package
             License.txt files; e.g., OvmfPkg/License.txt).
    Includes bundled third-party code such as OpenSSL, BoringSSL, Brotli,
    cmocka, and others, each under its respective license; see
-   bootchain/modules/uefi/edk2/CryptoPkg/Library/OpensslLib/openssl/LICENSE and adjacent
+   common/edk2/CryptoPkg/Library/OpensslLib/openssl/LICENSE and adjacent
    files for details.
 
 --------------------------------------------------------------------------------
 2. TianoCore EDK II Platforms
-   Path:    bootchain/cix-edk2-platforms
+   Path:    common/edk2-platforms
    Upstream: https://github.com/tianocore/edk2-platforms
             (vendor fork: cixtech/cix_opensource__release__edk2-platforms)
-   License: BSD-2-Clause-Patent (see bootchain/cix-edk2-platforms/License.txt
+   License: BSD-2-Clause-Patent (see common/edk2-platforms/License.txt
             and License-History.txt). Some third-party components included
             therein are under their own terms; see per-package license files.
 
 --------------------------------------------------------------------------------
 3. TianoCore EDK II Non-OSI
-   Path:    bootchain/cix-edk2-non-osi
+   Path:    common/edk2-non-osi
    Upstream: https://github.com/tianocore/edk2-non-osi
             (vendor fork: cixtech/cix_opensource__release__edk2-non-osi)
    License: Mixed. Predominantly BSD-2-Clause-Patent for source code, with
@@ -70,7 +70,7 @@ revisions.
 
 --------------------------------------------------------------------------------
 4. Patina and Rust Dependencies
-   Used by: bootchain/modules/uefi/platform/Drivers/PatinaDxeCore_ru
+   Used by: odp_bootchain/modules/uefi/platform/Drivers/PatinaDxeCore_ru
    Upstream: https://github.com/OpenDevicePartnership/patina
    License: Patina crates used here declare Apache-2.0, except patina_lzma_rs,
             which declares MIT.
@@ -81,7 +81,7 @@ revisions.
 
 --------------------------------------------------------------------------------
 5. ODP Secure Services
-   Path:    bootchain/modules/secure-services/odp-secure-services
+   Path:    odp_bootchain/modules/secure-services/odp-secure-services
    Upstream: https://github.com/OpenDevicePartnership/odp-secure-services
    License: MIT (see the submodule's LICENSE). Dependencies and included
             third-party material are subject to their respective licenses.

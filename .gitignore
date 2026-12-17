@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: MIT
 #
 
-/bootchain/build/
-/bootchain/downloads/
+/odp_bootchain/build/
+/odp_bootchain/downloads/
 /os_image/build/
 **/target
 **/Cargo.lock

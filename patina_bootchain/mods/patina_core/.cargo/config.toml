@@ -1,0 +1,26 @@
+# Cargo build configuration for the Patina DXE Core binary (Radxa Orion O6)
+#
+# SPDX-License-Identifier: MIT
+#
+
+[env]
+PATINA_CONFIG_VERSION = "1"
+
+[build]
+target = "aarch64-unknown-uefi"
+
+# The UEFI target ships without a pre-built standard library
+[unstable]
+build-std = ["core", "compiler_builtins", "alloc"]
+build-std-features = ["compiler-builtins-mem"]
+
+# Consider the minimum supported Rust version of the crate versus its dependencies when resolving
+[resolver]
+incompatible-rust-versions = "fallback"
+
+[target.aarch64-unknown-uefi]
+rustflags = [
+    "-C", "link-arg=/base:0x0",
+    "-C", "link-arg=/subsystem:efi_boot_service_driver",
+    "-C", "force-unwind-tables", # Generates .pdata section for stack tracing
+]
