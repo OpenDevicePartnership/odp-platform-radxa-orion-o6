@@ -92,7 +92,7 @@ class PrebuiltFirmwareTests(unittest.TestCase):
                 with self.subTest(profile=profile):
                     subprocess.run(
                         [
-                            "make", "-s", "-j2", "-C", str(ROOT / "bootchain"),
+                            "make", "-s", "-j2", "-C", str(ROOT / "odp_bootchain"),
                             "pre-built", f"target={profile}",
                             f"ODP_PATH_BUILD_OUTPUT={output / 'build'}",
                             f"ODP_PATH_PACKAGE_TOOL={source.parent}",
@@ -122,7 +122,7 @@ class PrebuiltFirmwareTests(unittest.TestCase):
                 (source / name).write_bytes(b"vendor firmware")
             result = subprocess.run(
                 [
-                    "make", "-s", "-C", str(ROOT / "bootchain"), "pre-built",
+                    "make", "-s", "-C", str(ROOT / "odp_bootchain"), "pre-built",
                     f"ODP_PATH_BUILD_OUTPUT={output / 'build'}",
                     f"ODP_PATH_PACKAGE_TOOL={source.parent}",
                 ],

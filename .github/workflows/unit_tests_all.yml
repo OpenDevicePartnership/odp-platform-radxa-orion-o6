@@ -41,4 +41,4 @@ jobs:
           submodules: recursive
 
       - name: Run Bootchain Unit Tests
-        run: make -C bootchain test
+        run: make -C odp_bootchain test

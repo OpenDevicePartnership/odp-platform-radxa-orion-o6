@@ -24,7 +24,8 @@ flowchart TD
     root["Repository Root<br/>(boot stack)"]
     root --> inf["Infrastructure"]
     root --> cmn["Common"]
-    root --> bc["Bootchain Component"]
+    root --> bc["ODP Bootchain Component"]
+    root --> pbc["Patina Bootchain Component"]
     root --> os["OS Image Component"]
     root --> cmpn["Component (n)"]
     bc --> uefi["UEFI Module"]
@@ -36,7 +37,7 @@ flowchart TD
     classDef supt fill:#fef3c7,stroke:#92400e,color:#3f2d04
 
     class root rt
-    class bc,os,cmpn stk
+    class bc,pbc,os,cmpn stk
     class uefi,modn mod
     class inf,cmn supt
 ```
@@ -44,8 +45,9 @@ flowchart TD
 | Directory | Purpose |
 | --- | --- |
 | .* | Infrastructure and tooling for the development environment, workflows, editor settings, etc.  These folders contain no code that is part of the final Boot Stack. |
-| common | Common tools, documentation, and code files provided by ODP that any component or child module may reach into. |
-| bootchain | Component that produces the SPI-NOR flash binary bootchain image. |
+| common | Shared tools, documentation, and source packages, including the CIX EDK II submodules, that any component or child module may reach into. |
+| odp_bootchain | Independently built component that produces the ODP SPI-NOR flash binary bootchain image. |
+| patina_bootchain | Independently built component demonstration just adding Patina to the CIX reference code. |
 | os_image | Component that produces the Windows OS image written to the NVMe drive. |
 
 The folder layout differs significantly from the original CIX P1 BIOS repository and from historically typical UEFI repositories.  The intent is to highlight how the platform pieces fit together, rather than using a firmware build to demonstrate a platform build.  It also makes heavy use of Git submodules to show exactly what is needed to support this platform and ODP features.  It does, however, retain the same firmware boot sequence as the original Radxa/CIX release: **TF-A (BL31) → OP-TEE → UEFI → OS**.
@@ -58,13 +60,13 @@ The build output for each tagged version is published as a [GitHub Release](http
 
 The zip archive includes a prebuilt ODP WinVOS (Microsoft Validation OS) `.wim` image, so no local OS image build is needed.  To get set up quickly, follow the [OS image guide](./os_image/README.md), starting with [Partition and Format the NVMe Drive](./os_image/README.md#partition-and-format-the-nvme-drive).
 
-The zip archive also contains `.bin` bootchain files (debug and release variants) that contain all firmware necessary to boot the system.  Pick either the release variant (silent boot) or the debug variant (boot messages on the serial console), then follow the [SPI-NOR Flashing](./bootchain/README.md#spi-nor-flashing) notes, which point to Radxa's offline-programmer workflow for the actual remove/program/reinstall steps.  If you flashed the debug variant, see [Serial Debug Logs](./bootchain/README.md#serial-debug-logs) for how to view the boot output.
+The zip archive also contains `.bin` bootchain files (debug and release variants) that contain all firmware necessary to boot the system.  Pick either the release variant (silent boot) or the debug variant (boot messages on the serial console), then follow the [SPI-NOR Flashing](./odp_bootchain/README.md#spi-nor-flashing) notes, which point to Radxa's offline-programmer workflow for the actual remove/program/reinstall steps.  If you flashed the debug variant, see [Serial Debug Logs](./odp_bootchain/README.md#serial-debug-logs) for how to view the boot output.
 
 Once the bootchain is flashed and the prepared NVMe drive is installed, power on the system to boot into the selected OS image.
 
 ## Building
 
-Each **component** in this repository must be built individually using the steps in its own README.  There is no top-level build because the components target different toolchains, operating systems, and build hosts.  For the exact build steps, refer to the README in the corresponding component directory: [bootchain/README.md](./bootchain/README.md) and [os_image/README.md](./os_image/README.md).
+Each **component** in this repository must be built individually using the steps in its own README.  There is no top-level build because the components target different toolchains, operating systems, and build hosts.  For the exact build steps, refer to the README in the corresponding component directory: [odp_bootchain/README.md](./odp_bootchain/README.md) and [os_image/README.md](./os_image/README.md).
 
 Components are intentionally loosely coupled, but a given component may depend on specific support, fixes, or interface revisions provided by another.  To avoid hard-to-diagnose mismatches, it is safest to build **all** components from the same Git commit and update the target system with that matching set rather than mixing artifacts produced from different revisions.
 

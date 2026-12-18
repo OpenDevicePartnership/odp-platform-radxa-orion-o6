@@ -1,0 +1,29 @@
+# Cargo package manifest for the Patina DXE Core binary (Radxa Orion O6)
+#
+# SPDX-License-Identifier: MIT
+#
+
+[package]
+  name = "o6_patina_core"
+  version = "0.1.0"
+  edition = "2024"
+  license = "MIT"
+
+[dependencies]
+  log = "^0.4"
+
+# Patina only builds for UEFI targets
+[target.'cfg(target_os = "uefi")'.dependencies]
+  patina = "=21.0.3"
+  patina_dxe_core = "=21.0.3"
+  patina_ffs_extractors = "=21.0.3"
+
+[profile.dev]
+  opt-level = "s"
+
+[profile.release]
+  opt-level = "s"
+
+[features]
+  default = ["compatibility_mode_allowed"]
+  compatibility_mode_allowed = ["patina_dxe_core/compatibility_mode_allowed"]
