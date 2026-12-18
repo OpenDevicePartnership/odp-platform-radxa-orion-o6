@@ -17,7 +17,7 @@ The CIX submodules in [`common`](../common/) use the same layout and names as th
 3. Build the Patina DXE core.
 
     ```bash
-    (cd patina_core && cargo build)
+    (cd patina_core && cargo build --release)
     ```
 
 4. Rebuild the CIX code.
